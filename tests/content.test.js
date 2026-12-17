@@ -731,7 +731,34 @@ test("manifest.json is valid and references existing src files", () => {
   assert.equal(manifest.version, "0.1.0");
   assert.ok(fs.existsSync(path.join(SRC_DIR, manifest.background.service_worker)));
   assert.ok(fs.existsSync(path.join(SRC_DIR, manifest.action.default_popup)));
-  assert.ok(fs.existsSync(path.join(SRC_DIR, manifest.action.default_icon)));
+
+  const expectedIconSizes = ["16", "32", "48", "128"];
+  assert.deepEqual(Object.keys(manifest.icons), expectedIconSizes);
+  assert.deepEqual(Object.keys(manifest.action.default_icon), expectedIconSizes);
+
+  for (const iconMap of [manifest.icons, manifest.action.default_icon]) {
+    for (const [sizeKey, relPath] of Object.entries(iconMap)) {
+      const absPath = path.join(SRC_DIR, relPath);
+      assert.ok(fs.existsSync(absPath), `Missing icon: ${relPath}`);
+      const buf = fs.readFileSync(absPath);
+      assert.equal(
+        buf.subarray(0, 4).toString("hex"),
+        "89504e47",
+        `Icon ${relPath} must have PNG signature`
+      );
+      const expectedSize = Number(sizeKey);
+      assert.equal(
+        buf.readUInt32BE(16),
+        expectedSize,
+        `Icon ${relPath} width mismatch`
+      );
+      assert.equal(
+        buf.readUInt32BE(20),
+        expectedSize,
+        `Icon ${relPath} height mismatch`
+      );
+    }
+  }
 
   assert.deepEqual(manifest.content_scripts[0].js, ["schedule.js", "content.js"]);
   assert.deepEqual(manifest.content_scripts[0].css, ["content.css"]);

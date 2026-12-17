@@ -1,0 +1,59 @@
+.sad-schedule-send-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--sad-height, 36px);
+  padding: 0 18px 0 14px;
+  border: none;
+  border-radius: var(--sad-radius, 18px);
+  background-color: var(--sad-bg, #0b57d0);
+  color: var(--sad-fg, #ffffff);
+  font-family: var(
+    --sad-font-family,
+    "Google Sans",
+    Roboto,
+    RobotoDraft,
+    Helvetica,
+    Arial,
+    sans-serif
+  );
+  font-size: var(--sad-font-size, 0.875rem);
+  font-weight: var(--sad-font-weight, 500);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  box-sizing: border-box;
+  transition: box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.sad-schedule-send-btn:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    0 1px 2px 0 rgba(26, 115, 232, 0.45),
+    0 1px 3px 1px rgba(26, 115, 232, 0.3);
+}
+
+.sad-schedule-send-btn:active {
+  filter: brightness(0.95);
+}
+
+.sad-schedule-send-btn:focus-visible {
+  outline: 2px solid var(--sad-bg, #0b57d0);
+  outline-offset: 2px;
+}
+
+.sad-schedule-send-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: currentColor;
+}
+
+.sad-legacy-disabled {
+  text-decoration: line-through !important;
+  pointer-events: none !important;
+  opacity: 0.6 !important;
+}

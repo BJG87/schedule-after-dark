@@ -1,57 +1,40 @@
 document.addEventListener("DOMContentLoaded", function () {
+  const { DEFAULT_ON_TIME, DEFAULT_OFF_TIME, getScheduleStatus } =
+    window.ScheduleAfterDark;
+
   const manualOverrideButton = document.getElementById("manual-override");
   const onTimeInput = document.getElementById("on-time");
   const offTimeInput = document.getElementById("off-time");
   const statusIndicator = document.getElementById("status-indicator");
+
   let manualOverride = false;
+  onTimeInput.value = DEFAULT_ON_TIME;
+  offTimeInput.value = DEFAULT_OFF_TIME;
 
-  // Load saved settings from Chrome storage
-  chrome.storage.sync.get(
-    ["onTime", "offTime", "manualOverride"],
-    function (data) {
-      if (data.onTime) onTimeInput.value = data.onTime;
-      if (data.offTime) offTimeInput.value = data.offTime;
-      if (data.manualOverride !== undefined)
-        manualOverride = data.manualOverride;
-      updateStatusIndicator(data.onTime, data.offTime);
-      updateButton();
-    }
-  );
+  const STATUS_MAP = {
+    active: {
+      text: "SCHEDULE SEND ACTIVE",
+      className: "status-schedule-active",
+    },
+    inactive: {
+      text: "NORMAL SEND ACTIVE",
+      className: "status-normal-active",
+    },
+    override: {
+      text: "MANUAL OVERRIDE (SEND ALLOWED)",
+      className: "status-override-active",
+    },
+  };
 
-  function updateStatusIndicator(onTimeValue, offTimeValue) {
-    const isSendingBlocked = manualOverride
-      ? false
-      : checkCurrentTime(onTimeValue, offTimeValue);
-    statusIndicator.textContent = isSendingBlocked
-      ? "SENDING BLOCKED"
-      : "SENDING ALLOWED";
-    statusIndicator.className = isSendingBlocked
-      ? "sending-blocked"
-      : "sending-allowed";
-  }
-
-  function checkCurrentTime(onTimeValue, offTimeValue) {
-    if (manualOverride) {
-      return false;
-    }
-
-    const currentTime = new Date();
-    const onTime = new Date();
-    const offTime = new Date();
-
-    const [onHours, onMinutes] = onTimeValue.split(":");
-    const [offHours, offMinutes] = offTimeValue.split(":");
-
-    onTime.setHours(onHours, onMinutes, 0);
-    offTime.setHours(offHours, offMinutes, 0);
-
-    if (onTime <= offTime) {
-      // On time and off time are on the same day
-      return onTime <= currentTime && currentTime <= offTime;
-    } else {
-      // On time is after off time, spanning midnight
-      return currentTime >= onTime || currentTime <= offTime;
-    }
+  function updateStatusIndicator() {
+    const status = getScheduleStatus(
+      onTimeInput.value,
+      offTimeInput.value,
+      manualOverride
+    );
+    const config = STATUS_MAP[status] || STATUS_MAP.inactive;
+    statusIndicator.textContent = config.text;
+    statusIndicator.className = config.className;
   }
 
   function updateButton() {
@@ -60,23 +43,39 @@ document.addEventListener("DOMContentLoaded", function () {
       : "Manual Override";
   }
 
+  chrome.storage.sync.get(
+    ["onTime", "offTime", "manualOverride"],
+    function (data) {
+      onTimeInput.value = data.onTime || DEFAULT_ON_TIME;
+      offTimeInput.value = data.offTime || DEFAULT_OFF_TIME;
+      manualOverride = Boolean(data.manualOverride);
+      updateStatusIndicator();
+      updateButton();
+    }
+  );
+
   manualOverrideButton.addEventListener("click", function () {
     manualOverride = !manualOverride;
     chrome.storage.sync.set({ manualOverride: manualOverride });
-    updateStatusIndicator(onTimeInput.value, offTimeInput.value);
+    updateStatusIndicator();
     updateButton();
   });
 
   onTimeInput.addEventListener("change", function () {
-    chrome.storage.sync.set({ onTime: onTimeInput.value });
-    updateStatusIndicator(onTimeInput.value, offTimeInput.value);
+    const value = onTimeInput.value || DEFAULT_ON_TIME;
+    onTimeInput.value = value;
+    chrome.storage.sync.set({ onTime: value });
+    updateStatusIndicator();
   });
 
   offTimeInput.addEventListener("change", function () {
-    chrome.storage.sync.set({ offTime: offTimeInput.value });
-    updateStatusIndicator(onTimeInput.value, offTimeInput.value);
+    const value = offTimeInput.value || DEFAULT_OFF_TIME;
+    offTimeInput.value = value;
+    chrome.storage.sync.set({ offTime: value });
+    updateStatusIndicator();
   });
 
-  updateStatusIndicator(onTimeInput.value, offTimeInput.value);
+  updateStatusIndicator();
   updateButton();
+  setInterval(updateStatusIndicator, 15000);
 });

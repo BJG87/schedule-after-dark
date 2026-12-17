@@ -1,16 +1,20 @@
 <!DOCTYPE html>
 <html>
   <head>
+    <meta charset="utf-8" />
     <title>Schedule After Dark</title>
     <link rel="stylesheet" type="text/css" href="popup.css" />
   </head>
   <body>
     <h1>Schedule After Dark</h1>
     <p>
-      In between the on time and off time, the Gmail send button will be
-      automatically disabled.
+      Between On Time and Off Time, Gmail's Send button automatically switches
+      to <strong>Schedule send</strong> (and &#8984;Enter / Ctrl+Enter opens
+      Schedule send instead of sending immediately).
     </p>
-    <div id="status-indicator">SENDING ALLOWED</div>
+    <div id="status-indicator" class="status-normal-active">
+      NORMAL SEND ACTIVE
+    </div>
     <form id="schedule-form">
       <label for="on-time">On Time:</label>
       <input type="time" id="on-time" name="on-time" />
@@ -21,6 +25,7 @@
       <button type="button" id="manual-override">Manual Override</button>
     </form>
 
+    <script src="schedule.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

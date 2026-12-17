@@ -1,19 +1,19 @@
 {
   "name": "schedule-after-dark",
-  "version": "1.0.0",
-  "description": "A Chrome extension that disables the Gmail send button between specified on and off times.",
+  "version": "0.1.0",
+  "description": "A Chrome extension that automatically replaces Gmail's Send button with Schedule send between configured on and off times.",
   "main": "src/background.js",
   "scripts": {
     "build": "echo 'No build step required'",
-    "test": "echo 'No tests specified'"
+    "test": "node --test tests/*.test.js"
   },
   "keywords": [
     "chrome",
     "extension",
     "gmail",
     "send button",
-    "schedule",
-    "disable"
+    "schedule send",
+    "schedule"
   ],
   "author": "Brett Grear",
   "license": "MIT",
